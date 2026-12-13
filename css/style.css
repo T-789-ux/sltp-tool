@@ -52,6 +52,11 @@ button:hover { border-color: var(--muted); }
 .status.live::before { content: "● "; color: var(--up); }
 main { flex: 1; display: flex; min-height: 0; }
 .chart-col { flex: 1; display: flex; flex-direction: column; min-width: 0; }
+.chart-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding-right: 12px; }
+.scale-btns { display: flex; gap: 6px; }
+.scale-btns button { padding: 3px 10px; font-size: 12px; }
+.scale-btns button.active { background: var(--accent); border-color: var(--accent); color: #fff; }
+.scale-btns button.attention { border-color: #f0c93a; color: #f0c93a; }
 .price-bar { padding: 8px 16px; display: flex; gap: 18px; flex-wrap: wrap; font-variant-numeric: tabular-nums; }
 .price-bar .last { font-size: 20px; font-weight: 600; }
 .price-bar .up { color: var(--up); }

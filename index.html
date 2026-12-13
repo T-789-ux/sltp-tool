@@ -28,7 +28,13 @@
 
   <main>
     <div class="chart-col">
-      <section id="price-bar" class="price-bar"></section>
+      <div class="chart-top">
+        <section id="price-bar" class="price-bar"></section>
+        <div class="scale-btns">
+          <button type="button" id="btn-fit" title="Fit the price axis to the candles on screen (double-click the price axis does the same)">Auto-fit</button>
+          <button type="button" id="btn-log" title="Logarithmic price scale">Log</button>
+        </div>
+      </div>
       <div id="chart" class="chart"></div>
     </div>
     <!-- Fib / Volume Profile / SL-TP now; sizing and AI panels later -->

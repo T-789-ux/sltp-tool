@@ -16,6 +16,15 @@ const view = createChart($('chart'));
 initPanel($('panels'));
 const fmtPrice = p => p.toFixed(decimalsFor(store.get().candles.at(-1)?.close || p));
 initAnalysis(view, r => renderResult(r, fmtPrice));
+
+// Price-axis controls
+const fitBtn = $('btn-fit'), logBtn = $('btn-log');
+let logOn = localStorage.getItem('sltp:log') === '1';
+const markLog = () => { logBtn.classList.toggle('active', logOn); view.setLogScale(logOn); };
+logBtn.onclick = () => { logOn = !logOn; localStorage.setItem('sltp:log', logOn ? '1' : '0'); markLog(); };
+markLog();
+const markFit = view.onAutoScaleChange(auto => fitBtn.classList.toggle('attention', !auto));
+fitBtn.onclick = () => { view.autoFit(); markFit(); };
 let unsubscribeLive = null;
 let loadSeq = 0;
 
@@ -122,6 +131,7 @@ async function load() {
     if (!candles.length) throw new Error('No candles returned');
     view.setPricePrecision(decimalsFor(candles[candles.length - 1].close));
     view.setData(candles);
+    fitBtn.classList.remove('attention');
     store.set({ symbol, interval, candles });
     setStatus(`${candles.length} candles`);
     loadOI(seq);

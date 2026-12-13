@@ -52,6 +52,8 @@ export function createChart(container) {
   return {
     chart,
     setData(data) {
+      // A manual drag on the price axis turns auto-scale off; turn it back on for new data.
+      candles.priceScale().applyOptions({ autoScale: true });
       candles.setData(data);
       volume.setData(data.map(volBar));
       chart.timeScale().fitContent();
@@ -63,6 +65,21 @@ export function createChart(container) {
       candles.applyOptions({ priceFormat: { type: 'price', precision, minMove: 10 ** -precision } });
     },
     levels,
+    // Fit price axis to the visible candles again (after dragging the axis).
+    autoFit() {
+      candles.priceScale().applyOptions({ autoScale: true });
+      chart.timeScale().scrollToRealTime();
+    },
+    setLogScale(on) {
+      candles.priceScale().applyOptions({ mode: on ? LC.PriceScaleMode.Logarithmic : LC.PriceScaleMode.Normal });
+    },
+    onAutoScaleChange(fn) {
+      // Poll cheaply on user interaction: LWC has no event for autoScale changes.
+      const check = () => fn(candles.priceScale().options().autoScale);
+      container.addEventListener('pointerup', check);
+      container.addEventListener('wheel', () => setTimeout(check, 50), { passive: true });
+      return check;
+    },
     attachPrimitive: p => candles.attachPrimitive(p),
     // For step 4 (download chart with levels drawn).
     screenshot: () => chart.takeScreenshot(),

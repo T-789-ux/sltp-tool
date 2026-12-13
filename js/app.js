@@ -4,7 +4,6 @@ import { store } from './store.js';
 import { createChart } from './chart.js';
 import { initAnalysis } from './analysis.js';
 import { initPanel, renderResult, clearEntry } from './panel.js';
-import { initAiPanel } from './aiPanel.js';
 
 const $ = id => document.getElementById(id);
 const symbolInput = $('symbol');
@@ -15,9 +14,7 @@ const priceBar = $('price-bar');
 const view = createChart($('chart'));
 initPanel($('panels'));
 const fmtPrice = p => p.toFixed(decimalsFor(store.get().candles.at(-1)?.close || p));
-let lastAnalysis = null;
-initAnalysis(view, r => { lastAnalysis = r; renderResult(r, fmtPrice); });
-initAiPanel($('panels'), { view, getAnalysis: () => lastAnalysis, fmt: fmtPrice });
+initAnalysis(view, r => renderResult(r, fmtPrice));
 let unsubscribeLive = null;
 let loadSeq = 0;
 

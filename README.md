@@ -18,13 +18,6 @@ Static HTML/JS, no build step, no login. Hosted on GitHub Pages.
 - **SL**: nearest level beyond entry on the losing side, plus a 0.2×ATR buffer (1.5×ATR if no level)
 - **TP1–3**: next levels on the winning side, starting from the first one that meets your Min R:R. Levels within 0.15×ATR of each other are merged and shown together (e.g. `Fib 0.618 + POC`)
 
-## AI chart check (step 3)
-- Drop, paste or choose a chart screenshot (from any app), or use the current chart
-- Claude (Opus 5.5 or Sonnet 5.5) reads it and returns side, entry, SL, 1–3 TPs with reasons, confidence and what would invalidate the idea
-- Optionally sends this app's live price, ATR, Fib and Volume Profile numbers along with the image
-- "Draw on chart" adds the AI levels as separate lines next to the calculated ones
-- Uses **your own Anthropic API key**, stored only in your browser's localStorage and sent only to `api.anthropic.com`. Each analysis costs a few cents of API usage.
-
 ## Roadmap
 4. Long/short toggle, position sizing from risk %, download chart image with levels drawn
 
@@ -39,7 +32,6 @@ Static HTML/JS, no build step, no login. Hosted on GitHub Pages.
 - `js/analysis.js` – runs indicators on candle/setting changes and draws lines
 - `js/vpPrimitive.js` – draws the Volume Profile histogram on the chart
 - `js/panel.js`, `js/settings.js` – side panel UI and saved settings
-- `js/ai.js`, `js/aiPanel.js` – Claude vision call (SDK bundled in `vendor/anthropic-sdk.js`) and its panel
 - `js/app.js` – UI wiring
 
 ## Run locally

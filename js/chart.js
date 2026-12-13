@@ -39,7 +39,7 @@ export function createChart(container) {
       groups.set(group, list.map(l => candles.createPriceLine({
         price: l.price, title: l.title ?? '', color: l.color ?? '#3d8bfd',
         lineWidth: l.width ?? 1, lineStyle: l.style ?? LC.LineStyle.Dashed,
-        axisLabelVisible: true,
+        axisLabelVisible: l.axisLabel ?? true,
       })));
     },
     clear(group) {
@@ -63,6 +63,7 @@ export function createChart(container) {
       candles.applyOptions({ priceFormat: { type: 'price', precision, minMove: 10 ** -precision } });
     },
     levels,
+    attachPrimitive: p => candles.attachPrimitive(p),
     // For step 4 (download chart with levels drawn).
     screenshot: () => chart.takeScreenshot(),
   };

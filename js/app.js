@@ -2,6 +2,8 @@ import { TIMEFRAMES, DEFAULT_TIMEFRAME, DEFAULT_SYMBOL, POPULAR_SYMBOLS } from '
 import { fetchCandles, fetchSymbols, subscribeKlines } from './binance.js';
 import { store } from './store.js';
 import { createChart } from './chart.js';
+import { initAnalysis } from './analysis.js';
+import { initPanel, renderResult, clearEntry } from './panel.js';
 
 const $ = id => document.getElementById(id);
 const symbolInput = $('symbol');
@@ -10,6 +12,9 @@ const statusEl = $('status');
 const priceBar = $('price-bar');
 
 const view = createChart($('chart'));
+initPanel($('panels'));
+const fmtPrice = p => p.toFixed(decimalsFor(store.get().candles.at(-1)?.close || p));
+initAnalysis(view, r => renderResult(r, fmtPrice));
 let unsubscribeLive = null;
 let loadSeq = 0;
 
@@ -54,7 +59,7 @@ function applySymbol() {
   const hasQuote = QUOTES.some(q => s.endsWith(q) && s.length > q.length + 1);
   const full = hasQuote ? s : s + 'USDT';
   symbolInput.value = full;
-  if (full !== symbol) { symbol = full; load(); }
+  if (full !== symbol) { symbol = full; clearEntry(); load(); }
 }
 symbolInput.addEventListener('change', applySymbol);
 symbolInput.addEventListener('keydown', e => { if (e.key === 'Enter') { applySymbol(); symbolInput.blur(); } });
@@ -96,6 +101,7 @@ async function load() {
   history.replaceState(null, '', `#${symbol}/${interval}`);
   localStorage.setItem('sltp:last', JSON.stringify({ symbol, interval }));
   setStatus(`Loading ${symbol} ${interval}…`);
+  store.set({ symbol, interval, candles: [] });
 
   try {
     const candles = await fetchCandles(symbol, interval);

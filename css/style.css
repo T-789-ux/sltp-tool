@@ -95,3 +95,24 @@ ul.levels li.ext span { color: #9b7fd1; }
   .chart { min-height: 55vh; }
   .panels { width: auto; border-left: 0; border-top: 1px solid var(--border); }
 }
+
+.ai input[type=password], .ai input[type=text] { width: 100%; text-transform: none; margin: 6px 0; }
+.ai > div > button, .ai #ai-keybox button { width: 100%; margin: 4px 0; }
+.drop {
+  border: 1px dashed var(--border); border-radius: 8px; padding: 14px; text-align: center;
+  color: var(--muted); cursor: pointer; font-size: 12px; margin-bottom: 6px;
+}
+.drop.over, .drop:hover { border-color: var(--accent); color: var(--text); }
+.drop img { display: block; max-width: 100%; margin: 8px auto 0; border-radius: 4px; }
+.drop.has-image span { display: none; }
+.drop.has-image img { margin-top: 0; }
+.row-btns { display: flex; gap: 6px; margin: 6px 0; }
+.row-btns > * { flex: 1; }
+select { font: inherit; color: var(--text); background: var(--bg); border: 1px solid var(--border); border-radius: 6px; padding: 6px; min-width: 0; }
+button.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+button:disabled { opacity: .5; cursor: default; }
+.ai-result { margin-top: 8px; }
+.ai-head { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 4px; }
+.ai-result p { margin: 6px 0; }
+.error { color: var(--down); }
+a { color: var(--accent); }

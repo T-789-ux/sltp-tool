@@ -1,5 +1,6 @@
 import { TIMEFRAMES, DEFAULT_TIMEFRAME, DEFAULT_SYMBOL, POPULAR_SYMBOLS } from './config.js';
 import { fetchCandles, fetchSymbols, subscribeKlines } from './binance.js';
+import { fetchOpenInterest } from './futures.js';
 import { store } from './store.js';
 import { createChart } from './chart.js';
 import { initAnalysis } from './analysis.js';
@@ -93,6 +94,17 @@ function barsIn24h() {
 store.subscribe(renderPriceBar);
 
 // ---- load + live ----
+let oiTimer = null;
+async function loadOI(seq) {
+  try {
+    const oi = await fetchOpenInterest(symbol, interval);
+    if (seq === loadSeq) store.set({ oi, oiStatus: 'ok' });
+  } catch {
+    // Not a futures pair (or futures API blocked): the map falls back to volume.
+    if (seq === loadSeq) store.set({ oi: null, oiStatus: 'unavailable' });
+  }
+}
+
 async function load() {
   const seq = ++loadSeq;
   unsubscribeLive?.();
@@ -101,7 +113,8 @@ async function load() {
   history.replaceState(null, '', `#${symbol}/${interval}`);
   localStorage.setItem('sltp:last', JSON.stringify({ symbol, interval }));
   setStatus(`Loading ${symbol} ${interval}…`);
-  store.set({ symbol, interval, candles: [] });
+  store.set({ symbol, interval, candles: [], oi: null, oiStatus: '' });
+  clearInterval(oiTimer);
 
   try {
     const candles = await fetchCandles(symbol, interval);
@@ -111,6 +124,8 @@ async function load() {
     view.setData(candles);
     store.set({ symbol, interval, candles });
     setStatus(`${candles.length} candles`);
+    loadOI(seq);
+    oiTimer = setInterval(() => loadOI(seq), 5 * 60 * 1000);
 
     unsubscribeLive = subscribeKlines(symbol, interval, c => {
       if (seq !== loadSeq) return;

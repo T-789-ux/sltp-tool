@@ -10,6 +10,7 @@ export function initPanel(root) {
       <h2>Levels</h2>
       <label class="check"><input type="checkbox" id="opt-fib"> Fibonacci</label>
       <label class="check"><input type="checkbox" id="opt-vp"> Volume Profile</label>
+      <label class="check"><input type="checkbox" id="opt-liq"> Liquidation map <span class="muted small">(estimate)</span></label>
       <label class="row">Lookback <input type="number" id="opt-lookback" min="20" max="1000" step="10"> bars</label>
     </section>
     <section>
@@ -33,6 +34,9 @@ export function initPanel(root) {
     <p class="disclaimer">Levels are calculated, not advice. Always check the chart yourself.</p>`;
 
   const s = settings.get();
+  const liq = $('opt-liq');
+  liq.checked = s.showLiq;
+  liq.onchange = () => settings.set({ showLiq: liq.checked });
   const fib = $('opt-fib'), vp = $('opt-vp'), lb = $('opt-lookback'), entry = $('opt-entry'), rr = $('opt-rr');
   fib.checked = s.showFib; vp.checked = s.showVP; lb.value = s.lookback; entry.value = s.entry; rr.value = s.minRR;
   fib.onchange = () => settings.set({ showFib: fib.checked });
@@ -84,6 +88,14 @@ export function renderResult(r, fmt) {
     `<li class="poc"><span>POC</span><b>${fmt(r.vp.poc)}</b></li>`,
     `<li class="va"><span>VAH</span><b>${fmt(r.vp.vah)}</b></li>`,
     `<li class="va"><span>VAL</span><b>${fmt(r.vp.val)}</b></li>`);
+  if (r.liq) {
+    const big = r.liq.max;
+    const fmtAmt = v => v >= 1e9 ? (v / 1e9).toFixed(2) + 'B' : v >= 1e6 ? (v / 1e6).toFixed(1) + 'M' : v >= 1e3 ? (v / 1e3).toFixed(0) + 'K' : v.toFixed(0);
+    const amt = c => r.liq.source === 'open interest' ? `~$${fmtAmt(c.total)}` : `${Math.round(c.total / big * 100)}%`;
+    for (const c of r.liq.above) items.push(`<li class="liq"><span>Short liq ↑ <i class="muted small">${amt(c)}</i></span><b>${fmt(c.price)}</b></li>`);
+    for (const c of r.liq.below) items.push(`<li class="liq"><span>Long liq ↓ <i class="muted small">${amt(c)}</i></span><b>${fmt(c.price)}</b></li>`);
+    items.push(`<li class="muted small">Liq map from ${r.liq.source}${r.liq.source === 'volume' ? ' (no futures data for this pair)' : ''}</li>`);
+  }
   for (const l of [...r.fib].sort((a, b) => b.price - a.price)) {
     items.push(`<li class="${l.kind === 'extension' ? 'ext' : 'fib'}"><span>Fib ${l.ratio}</span><b>${fmt(l.price)}</b></li>`);
   }

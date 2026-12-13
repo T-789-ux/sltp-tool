@@ -89,6 +89,8 @@ ul.levels li.poc span { color: #ff9f43; }
 ul.levels li.va span { color: var(--accent); }
 ul.levels li.fib span { color: #c9a227; }
 ul.levels li.ext span { color: #9b7fd1; }
+ul.levels li.liq span { color: #f5a623; }
+ul.levels li i { font-style: normal; }
 .disclaimer { font-size: 11px; color: var(--muted); }
 @media (max-width: 800px) {
   main { flex-direction: column; }

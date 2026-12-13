@@ -8,6 +8,8 @@ import { fibLevels } from './indicators/fib.js';
 import { volumeProfile } from './indicators/volumeProfile.js';
 import { suggestPlan } from './sltp.js';
 import { VolumeProfilePrimitive } from './vpPrimitive.js';
+import { liquidationMap } from './indicators/liquidation.js';
+import { LiquidationPrimitive } from './liqPrimitive.js';
 
 const COLORS = {
   fib: '#c9a227', fibKey: '#f0c93a', ext: '#9b7fd1',
@@ -16,7 +18,7 @@ const COLORS = {
 };
 const SOLID = 0, DOTTED = 1, DASHED = 2;
 
-export function computeAnalysis(candles, s) {
+export function computeAnalysis(candles, s, oi = null) {
   if (candles.length < 20) return null;
   const lookback = Math.min(candles.length, Math.max(20, s.lookback | 0));
   const recent = candles.slice(-lookback);
@@ -25,6 +27,7 @@ export function computeAnalysis(candles, s) {
   const swing = findSwing(candles, lookback);
   const fib = s.showFib ? fibLevels(swing) : [];
   const vp = s.showVP ? volumeProfile(recent, s.vpRows) : null;
+  const liq = s.showLiq ? liquidationMap(candles, oi) : null;
 
   const candidates = [];
   if (s.showFib) {
@@ -33,32 +36,36 @@ export function computeAnalysis(candles, s) {
     candidates.push({ price: swing.high, label: 'Swing high' }, { price: swing.low, label: 'Swing low' });
   }
   if (vp) candidates.push({ price: vp.poc, label: 'POC' }, { price: vp.vah, label: 'VAH' }, { price: vp.val, label: 'VAL' });
+  if (liq) for (const c of [...liq.above, ...liq.below]) candidates.push({ price: c.price, label: 'Liq cluster' });
 
   const entryNum = parseFloat(s.entry);
   const entry = entryNum > 0 ? entryNum : last.close;
   const side = s.side === 'auto' ? (swing.direction === 'up' ? 'long' : 'short') : s.side;
   const plan = suggestPlan({ entry, side, atr: a, candidates, minRR: +s.minRR || 1.5 });
 
-  return { swing, fib, vp, atr: a, plan, entry, side, autoSide: s.side === 'auto', lookback, minRR: +s.minRR || 1.5 };
+  return { swing, fib, vp, liq, atr: a, plan, entry, side, autoSide: s.side === 'auto', lookback, minRR: +s.minRR || 1.5 };
 }
 
 export function initAnalysis(view, onResult) {
   const vpPrim = new VolumeProfilePrimitive();
   view.attachPrimitive(vpPrim);
+  const liqPrim = new LiquidationPrimitive();
+  view.attachPrimitive(liqPrim);
   let timer = null, lastKey = '';
 
   const run = () => {
     timer = null;
-    const { candles } = store.get();
+    const { candles, oi } = store.get();
     const s = settings.get();
-    const r = computeAnalysis(candles, s);
+    const r = computeAnalysis(candles, s, oi);
     onResult(r);
-    if (!r) { view.levels.clearAll(); vpPrim.setProfile(null); return; }
+    if (!r) { view.levels.clearAll(); vpPrim.setProfile(null); liqPrim.setMap(null); return; }
 
     // Only redraw lines when something visible changed (avoids flicker on live ticks).
     const key = JSON.stringify([r.fib.map(l => l.price), r.vp && [r.vp.poc, r.vp.vah, r.vp.val],
       r.plan && [r.plan.sl.price, r.plan.targets.map(t => t.price), s.entry ? r.entry : 0]]);
     vpPrim.setProfile(r.vp);
+    liqPrim.setMap(r.liq);
     if (key === lastKey) return;
     lastKey = key;
 

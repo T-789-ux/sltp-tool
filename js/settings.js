@@ -3,6 +3,7 @@ const KEY = 'sltp:settings';
 const defaults = {
   showFib: true,
   showVP: true,
+  showLiq: true,
   lookback: 150,     // candles used for swing + volume profile
   vpRows: 48,
   side: 'auto',      // 'auto' | 'long' | 'short'

@@ -1,7 +1,7 @@
 // Tiny shared state with change listeners. Indicators (Fib, Volume Profile),
 // SL/TP logic and position sizing in later steps read candles from here and
 // re-run whenever they change.
-const state = { symbol: '', interval: '', candles: [] };
+const state = { symbol: '', interval: '', candles: [], oi: null, oiStatus: '' };
 const listeners = new Set();
 
 export const store = {

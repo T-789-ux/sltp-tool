@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>SL/TP Tool</title>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <header class="toolbar">
+    <h1>SL/TP Tool</h1>
+
+    <label class="field">
+      <span>Coin</span>
+      <input id="symbol" list="symbol-list" value="BTCUSDT" autocomplete="off" spellcheck="false" />
+      <datalist id="symbol-list"></datalist>
+    </label>
+
+    <div class="field">
+      <span>Timeframe</span>
+      <div id="timeframes" class="seg"></div>
+    </div>
+
+    <button id="reload" type="button" title="Reload candles">Reload</button>
+
+    <div id="status" class="status" aria-live="polite"></div>
+  </header>
+
+  <main>
+    <section id="price-bar" class="price-bar"></section>
+    <div id="chart" class="chart"></div>
+    <!-- Step 2+ panels (Fib / Volume Profile / SL-TP / sizing / AI) mount here -->
+    <aside id="panels" class="panels" hidden></aside>
+  </main>
+
+  <script src="vendor/lightweight-charts.standalone.production.js"></script>
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,59 @@
+:root {
+  --bg: #0f1216;
+  --panel: #161a20;
+  --border: #262c35;
+  --text: #d6dbe1;
+  --muted: #8a94a3;
+  --accent: #3d8bfd;
+  --up: #26a69a;
+  --down: #ef5350;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html, body { height: 100%; margin: 0; }
+body {
+  background: var(--bg);
+  color: var(--text);
+  font: 14px/1.4 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  display: flex;
+  flex-direction: column;
+}
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 12px 20px;
+  padding: 10px 16px;
+  background: var(--panel);
+  border-bottom: 1px solid var(--border);
+}
+.toolbar h1 { font-size: 16px; margin: 0 8px 4px 0; }
+.field { display: flex; flex-direction: column; gap: 4px; }
+.field > span { font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: .04em; }
+input, button {
+  font: inherit;
+  color: var(--text);
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 6px 10px;
+}
+input { width: 140px; text-transform: uppercase; }
+input:focus, button:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+button { cursor: pointer; }
+button:hover { border-color: var(--muted); }
+.seg { display: flex; }
+.seg button { border-radius: 0; margin-left: -1px; padding: 6px 9px; }
+.seg button:first-child { border-radius: 6px 0 0 6px; margin-left: 0; }
+.seg button:last-child { border-radius: 0 6px 6px 0; }
+.seg button.active { background: var(--accent); border-color: var(--accent); color: #fff; position: relative; }
+.status { margin-left: auto; font-size: 12px; color: var(--muted); align-self: center; }
+.status.error { color: var(--down); }
+.status.live::before { content: "● "; color: var(--up); }
+main { flex: 1; display: flex; flex-direction: column; min-height: 0; }
+.price-bar { padding: 8px 16px; display: flex; gap: 18px; flex-wrap: wrap; font-variant-numeric: tabular-nums; }
+.price-bar .last { font-size: 20px; font-weight: 600; }
+.price-bar .up { color: var(--up); }
+.price-bar .down { color: var(--down); }
+.price-bar .muted { color: var(--muted); }
+.chart { flex: 1; min-height: 360px; }
